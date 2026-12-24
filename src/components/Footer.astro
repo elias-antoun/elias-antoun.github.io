@@ -2,18 +2,27 @@
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-border">
+<!-- The right padding keeps the links clear of the back to top button. -->
+<footer class="border-t border-border pr-14 xl:pr-0">
   <div
     class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-8"
   >
     <span class="text-sm text-muted">© {year} Elias Antoun</span>
-    <a
-      href="https://github.com/elias-antoun/elias-antoun.github.io"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="text-sm text-muted transition-colors duration-150 hover:text-accent"
-    >
-      Source on GitHub
-    </a>
+    <div class="flex flex-wrap gap-x-6 gap-y-2">
+      <a
+        href="/third-party-licenses.txt"
+        class="text-sm text-muted transition-colors duration-150 hover:text-accent"
+      >
+        Interactions adapted from ui lab
+      </a>
+      <a
+        href="https://github.com/elias-antoun/elias-antoun.github.io"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-sm text-muted transition-colors duration-150 hover:text-accent"
+      >
+        Source on GitHub
+      </a>
+    </div>
   </div>
 </footer>

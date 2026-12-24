@@ -23,6 +23,8 @@ export interface SkillGroup {
 export const profile = {
   name: 'Elias Antoun',
   title: 'Computer and Communications Engineer',
+  /** Finishes the hero line "I make … that work." */
+  makes: ['robots', 'cameras', 'agents', 'circuits'],
   positioning:
     'I build systems that turn engineering concepts into working prototypes — autonomous document-processing agents, ROS 2 navigation stacks, and computer-vision pipelines.',
   about:
@@ -120,11 +122,16 @@ export const publication = {
   title:
     'Hardware-Accelerated Adaptive Camera Control for CNN Inference on an SoC FPGA',
   authors: ['Elias Antoun', 'Alfred Sfeir', 'Youssef Chalhoub', 'Abdallah Kassem'],
+  acronym: 'IEEE ICCA 2026',
+  place: 'Cairo',
   venue: '2026 International Conference on Computer and Applications (IEEE ICCA 2026), Cairo',
   status: 'Accepted',
   date: 'Dec 2026',
   summary:
     'A camera built on an Agilex 5 SoC FPGA, judged by how often it is right rather than by speed alone. With the CNN engine fixed, changing only the software that chooses where it looks cut wrong labels in replayed clips from 26.0% to 1.6% of frames.',
+  /** The part of the summary the highlighter marks, word for word. */
+  highlight: 'from 26.0% to 1.6% of frames',
+  project: 'hardware-adaptive-camera',
 } as const;
 
 export const certifications = [

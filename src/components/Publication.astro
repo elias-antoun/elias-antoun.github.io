@@ -1,28 +1,71 @@
 ---
+import { getImage } from 'astro:assets';
 import Section from './Section.astro';
+import PaperCard from '../islands/PaperCard';
+import ProjectPreviewLink from '../islands/ProjectPreviewLink';
+import { CopyButton } from '../lab/copy-button';
+import { MarkerText } from '../lab/marker-text';
 import { profile, publication } from '../data/site';
+import liveView from '../content/projects/hardware-adaptive-camera/live-view.png';
+
+const preview = await getImage({ src: liveView, width: 480 });
+
+const initials = publication.authors.map((author) => {
+  const [first, ...last] = author.split(' ');
+  return `${first[0]}. ${last.join(' ')}`;
+});
+const citation = `${initials.slice(0, -1).join(', ')}, and ${initials.at(-1)}, “${publication.title},” accepted at ${publication.venue}, ${publication.date}.`;
 ---
 
 <Section id="publication" eyebrow="Research" heading="Publication" tint>
-  <article class="card p-6">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <h3 class="t-heading max-w-2xl">{publication.title}</h3>
-      <span class="font-mono text-xs text-muted">{publication.date}</span>
+  <div class="grid items-start gap-10 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+    <div class="mx-auto w-full max-w-xs md:max-w-none">
+      <PaperCard
+        client:visible
+        acronym={publication.acronym}
+        place={publication.place}
+        status={publication.status}
+        date={publication.date}
+      />
     </div>
-    <p class="mt-2 text-sm text-muted">
-      {
-        publication.authors.map((author, i) => (
-          <>
-            {i > 0 && ', '}
-            <span class:list={[author === profile.name && 'font-semibold text-text']}>{author}</span>
-          </>
-        ))
-      }
-    </p>
-    <p class="mt-1 text-sm text-muted">{publication.venue}</p>
-    <p class="mt-4 text-sm leading-relaxed text-muted">{publication.summary}</p>
-    <ul class="mt-4 flex flex-wrap gap-2">
-      <li class="chip">{publication.status}</li>
-    </ul>
-  </article>
+
+    <article>
+      <h3 class="text-xl leading-snug font-semibold tracking-tight sm:text-2xl">
+        {publication.title}
+      </h3>
+      <p class="mt-3 text-sm text-muted">
+        {
+          publication.authors.map((author, i) => (
+            <>
+              {i > 0 && ', '}
+              <span class:list={[author === profile.name && 'font-semibold text-text']}>
+                {author}
+              </span>
+            </>
+          ))
+        }
+      </p>
+      <p class="mt-1 text-sm text-muted">{publication.venue}</p>
+      <MarkerText
+        client:visible
+        text={publication.summary}
+        highlight={publication.highlight}
+        className="mt-5 leading-relaxed"
+      />
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <ProjectPreviewLink
+          client:visible
+          slug={publication.project}
+          title="25 pictures, labelled live"
+          caption="Camera view from the board"
+          image={preview.src}
+        />
+        <!-- A label, so pressing the words presses the button too. -->
+        <label class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-muted">
+          <CopyButton client:visible value={citation} label="Copy citation" />
+          Copy citation
+        </label>
+      </div>
+    </article>
+  </div>
 </Section>

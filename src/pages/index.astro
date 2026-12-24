@@ -11,6 +11,7 @@ import Education from '../components/Education.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import ProjectSheet from '../components/ProjectSheet.astro';
+import BackToTop from '../islands/BackToTop';
 import { profile } from '../data/site';
 ---
 
@@ -27,6 +28,7 @@ import { profile } from '../data/site';
     <Contact />
   </main>
   <Footer />
+  <BackToTop client:idle />
   <!-- Outside <main>: while open, the sheet makes its siblings inert. -->
   <ProjectSheet />
 </Layout>

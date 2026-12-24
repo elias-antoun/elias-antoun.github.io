@@ -136,6 +136,9 @@ describe('WCAG AA contrast in both palettes', () => {
     ['--muted', '--bg'],
     ['--muted', '--bg-alt'],
     ['--muted', '--panel'],
+    // Controls from src/lab print both text colours on the surface fill.
+    ['--text', '--surface'],
+    ['--muted', '--surface'],
     ['--accent', '--bg'],
     ['--accent', '--bg-alt'],
     ['--accent', '--panel'],

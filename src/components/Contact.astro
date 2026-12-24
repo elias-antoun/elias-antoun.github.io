@@ -1,11 +1,15 @@
 ---
 import Section from './Section.astro';
-import Button from './ui/Button.astro';
+import SocialDock from '../islands/SocialDock';
+import { CopyEmail } from '../lab/copy-email';
 import { socials, languages } from '../data/site';
 import { obfuscateEmail } from '../lib/email';
 
 const email = obfuscateEmail(socials[0].handle, 'outlook.com');
-const externalSocials = socials.filter((s) => s.href.startsWith('http'));
+const dock = [
+  ...socials.map(({ label, href }) => ({ label, href: label === 'Email' ? email.href : href })),
+  { label: 'CV' as const, href: '/Elias_Antoun_Resume.pdf' },
+];
 ---
 
 <Section
@@ -16,20 +20,10 @@ const externalSocials = socials.filter((s) => s.href.startsWith('http'));
   dark
 >
   <div class="text-center">
-    <div class="flex flex-wrap items-center justify-center gap-4">
-      <Button href={email.href}>{email.text}</Button>
-      {
-        externalSocials.map((s) => (
-          <a
-            href={s.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-sm font-medium text-muted transition-colors duration-150 hover:text-accent"
-          >
-            {s.label}
-          </a>
-        ))
-      }
+    <CopyEmail client:visible email={email.text} className="[&_button]:h-12 [&_button]:text-base sm:[&_button]:text-2xl" />
+
+    <div class="mt-10 flex justify-center">
+      <SocialDock client:visible items={dock} />
     </div>
 
     <dl

@@ -1,8 +1,28 @@
 ---
 import Section from './Section.astro';
 import { profile } from '../data/site';
+
+const words = profile.about.split(' ');
+// Each word lights up over this share of the scroll, so several are always
+// mid-fade and the edge between read and unread text stays soft.
+const WINDOW = 6;
+const FROM = 18;
+const TO = 44;
+const start = (i: number) => FROM + (i / (words.length - 1)) * (TO - FROM - WINDOW);
 ---
 
 <Section id="about" eyebrow="Profile" heading="About" tint>
-  <p class="t-body max-w-3xl text-muted">{profile.about}</p>
+  <p
+    class="scroll-reveal mx-auto max-w-3xl text-xl leading-relaxed font-medium tracking-tight sm:text-2xl sm:leading-relaxed"
+  >
+    {
+      words.map((word, i) => (
+        <>
+          <span style={`--start:${start(i).toFixed(2)}%;--end:${(start(i) + WINDOW).toFixed(2)}%`}>
+            {word}
+          </span>{' '}
+        </>
+      ))
+    }
+  </p>
 </Section>

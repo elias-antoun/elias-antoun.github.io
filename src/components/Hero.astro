@@ -1,5 +1,10 @@
 ---
-import Button from './ui/Button.astro';
+import CvDownload from '../islands/CvDownload';
+import SearchHint from '../islands/SearchHint';
+import { DirectionalLink } from '../lab/directional-underline';
+import { DotGrid } from '../lab/dot-grid';
+import { MagneticButton } from '../lab/magnetic-button';
+import { WordRotator } from '../lab/word-rotator';
 import { profile, socials, stats } from '../data/site';
 import { obfuscateEmail } from '../lib/email';
 
@@ -9,32 +14,53 @@ const externalSocials = socials.filter((s) => s.href.startsWith('http'));
 
 <!-- Centred, and given room to breathe: the name arrives on its own before
      anything else competes for attention. -->
-<section id="top" class="px-6 pt-28 pb-24 sm:pt-36 sm:pb-32">
+<section
+  id="top"
+  data-dot-field
+  class="relative isolate overflow-hidden px-6 pt-28 pb-24 sm:pt-36 sm:pb-32"
+>
+  <DotGrid
+    client:idle
+    className="absolute inset-0 -z-10 aspect-auto w-full rounded-none bg-transparent shadow-none [mask-image:radial-gradient(ellipse_at_center,transparent_15%,black_75%)]"
+  />
+
   <div class="mx-auto max-w-4xl text-center">
     <h1 class="wordmark t-display">{profile.name}</h1>
 
     <p class="mt-5 font-mono text-base text-muted sm:text-xl">{profile.title}</p>
 
-    <p class="t-lede mx-auto mt-8 max-w-2xl text-muted">{profile.positioning}</p>
+    <p class="mt-8 text-2xl font-semibold tracking-tight text-muted sm:text-3xl">
+      I make <WordRotator client:idle words={[...profile.makes]} className="text-accent" /> that work.
+    </p>
+
+    <p class="t-lede mx-auto mt-5 max-w-2xl text-muted">{profile.positioning}</p>
 
     <div class="mt-11 flex flex-wrap items-center justify-center gap-3">
-      <Button href={email.href}>Get in touch</Button>
-      <Button href="/Elias_Antoun_Resume.pdf" variant="secondary" download>Download CV</Button>
+      <MagneticButton client:idle href={email.href} className="bg-accent text-on-accent">
+        Get in touch
+      </MagneticButton>
+      <CvDownload client:load href="/Elias_Antoun_Resume.pdf" />
     </div>
 
     <div class="mt-6 flex flex-wrap items-center justify-center gap-6">
       {
         externalSocials.map((s) => (
-          <a
+          <DirectionalLink
+            client:idle
             href={s.href}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-sm font-medium text-muted transition-colors duration-150 hover:text-accent"
+            className="py-1 text-sm font-medium"
           >
             {s.label}
-          </a>
+          </DirectionalLink>
         ))
       }
+    </div>
+
+    <!-- Only where there is a keyboard to press. -->
+    <div class="mt-8 hidden [@media(hover:hover)]:block">
+      <SearchHint client:idle />
     </div>
   </div>
 
