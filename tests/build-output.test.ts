@@ -166,10 +166,11 @@ describe('content completeness', () => {
     'Clinic Management System',
     '8085 Microprocessor in VHDL',
     'Adaptive Smart Camera on an SoC FPGA',
+    'RoboLeague Competition Database',
   ];
   const COMPACT = ['MIPS Control Unit in VHDL', 'Travel Agency', 'Data Structures Project'];
 
-  it('renders all fourteen featured project titles', () => {
+  it('renders all fifteen featured project titles', () => {
     for (const title of FEATURED) {
       expect(index().raw, `missing featured project: ${title}`).toContain(title);
     }

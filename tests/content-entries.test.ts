@@ -21,13 +21,13 @@ const slugs = readdirSync(DIR, { withFileTypes: true })
 const read = (slug: string) => readFileSync(join(DIR, slug, 'index.md'), 'utf8');
 
 describe('project entries', () => {
-  it('has seventeen project folders', () => {
-    expect(slugs).toHaveLength(17);
+  it('has eighteen project folders', () => {
+    expect(slugs).toHaveLength(18);
   });
 
-  it('splits fourteen featured and three compact', () => {
+  it('splits fifteen featured and three compact', () => {
     const featured = slugs.filter((s) => /^featured:\s*true\s*$/m.test(read(s)));
-    expect(featured).toHaveLength(14);
+    expect(featured).toHaveLength(15);
     expect(slugs.length - featured.length).toBe(3);
   });
 
