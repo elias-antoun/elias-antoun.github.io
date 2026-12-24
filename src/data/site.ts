@@ -40,6 +40,7 @@ export const nav = [
   { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
+  { id: 'publication', label: 'Publication' },
   { id: 'skills', label: 'Skills' },
   { id: 'education', label: 'Education' },
   { id: 'contact', label: 'Contact' },
@@ -113,6 +114,17 @@ export const education = {
     'Cumulative GPA 4.0 / 4.0',
     'Dean’s Honor List every semester, Fall 2023 – Spring 2026',
   ],
+} as const;
+
+export const publication = {
+  title:
+    'Hardware-Accelerated Adaptive Camera Control for CNN Inference on an SoC FPGA',
+  authors: ['Elias Antoun', 'Alfred Sfeir', 'Youssef Chalhoub', 'Abdallah Kassem'],
+  venue: '2026 International Conference on Computer and Applications (IEEE ICCA 2026), Cairo',
+  status: 'Accepted',
+  date: 'Dec 2026',
+  summary:
+    'A camera built on an Agilex 5 SoC FPGA, judged by how often it is right rather than by speed alone. With the CNN engine fixed, changing only the software that chooses where it looks cut wrong labels in replayed clips from 26.0% to 1.6% of frames.',
 } as const;
 
 export const certifications = [

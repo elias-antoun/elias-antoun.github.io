@@ -183,6 +183,14 @@ describe('content completeness', () => {
     }
   });
 
+  it('shows the paper in its own section, reachable from the nav', () => {
+    const dom = index().dom;
+    const section = dom.querySelector('section#publication');
+    expect(section?.text).toContain('Hardware-Accelerated Adaptive Camera Control');
+    expect(section?.text).toContain('IEEE ICCA 2026');
+    expect(dom.querySelector('[data-nav-link="publication"]')).toBeTruthy();
+  });
+
   it('links only the two public repositories', () => {
     const repoLinks = index()
       .dom.querySelectorAll('a')
