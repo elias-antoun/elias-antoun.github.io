@@ -40,6 +40,7 @@ export const nav = [
   { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
+  { id: 'publication', label: 'Publication' },
   { id: 'skills', label: 'Skills' },
   { id: 'education', label: 'Education' },
   { id: 'contact', label: 'Contact' },
@@ -115,6 +116,17 @@ export const education = {
   ],
 } as const;
 
+export const publication = {
+  title:
+    'Hardware-Accelerated Adaptive Camera Control for CNN Inference on an SoC FPGA',
+  authors: ['Elias Antoun', 'Alfred Sfeir', 'Youssef Chalhoub', 'Abdallah Kassem'],
+  venue: '2026 International Conference on Computer and Applications (IEEE ICCA 2026), Cairo',
+  status: 'Accepted',
+  date: 'Dec 2026',
+  summary:
+    'A camera built on an Agilex 5 SoC FPGA, judged by how often it is right rather than by speed alone. With the CNN engine fixed, changing only the software that chooses where it looks cut wrong labels in replayed clips from 26.0% to 1.6% of frames.',
+} as const;
+
 export const certifications = [
   {
     name: 'IP Design Training Program',
@@ -146,11 +158,11 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     name: 'Infrastructure',
-    items: ['Docker', 'AWS (S3, SQS, Lambda)', 'Oracle', 'PostgreSQL', 'Grafana', 'Git'],
+    items: ['Docker', 'AWS (S3, SQS, Lambda)', 'Oracle', 'PostgreSQL', 'SQL Server', 'Grafana', 'Git'],
   },
   {
     name: 'Embedded & Hardware',
-    items: ['Arduino', 'ESP32', 'NodeMCU', 'VHDL', 'MATLAB/Simulink', 'Cadence Virtuoso'],
+    items: ['Arduino', 'ESP32', 'NodeMCU', 'VHDL', 'Verilog', 'Quartus Prime', 'MATLAB/Simulink', 'Cadence Virtuoso'],
   },
 ];
 

@@ -165,10 +165,12 @@ describe('content completeness', () => {
     'FIRE-X Fire-Fighting Robot',
     'Clinic Management System',
     '8085 Microprocessor in VHDL',
+    'Adaptive Smart Camera on an SoC FPGA',
+    'RoboLeague Competition Database',
   ];
   const COMPACT = ['MIPS Control Unit in VHDL', 'Travel Agency', 'Data Structures Project'];
 
-  it('renders all thirteen featured project titles', () => {
+  it('renders all fifteen featured project titles', () => {
     for (const title of FEATURED) {
       expect(index().raw, `missing featured project: ${title}`).toContain(title);
     }
@@ -179,6 +181,14 @@ describe('content completeness', () => {
     for (const title of COMPACT) {
       expect(index().raw, `missing compact project: ${title}`).toContain(title);
     }
+  });
+
+  it('shows the paper in its own section, reachable from the nav', () => {
+    const dom = index().dom;
+    const section = dom.querySelector('section#publication');
+    expect(section?.text).toContain('Hardware-Accelerated Adaptive Camera Control');
+    expect(section?.text).toContain('IEEE ICCA 2026');
+    expect(dom.querySelector('[data-nav-link="publication"]')).toBeTruthy();
   });
 
   it('links only the two public repositories', () => {

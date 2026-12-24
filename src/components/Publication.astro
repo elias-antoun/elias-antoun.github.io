@@ -1,0 +1,28 @@
+---
+import Section from './Section.astro';
+import { profile, publication } from '../data/site';
+---
+
+<Section id="publication" eyebrow="Research" heading="Publication" tint>
+  <article class="card p-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h3 class="t-heading max-w-2xl">{publication.title}</h3>
+      <span class="font-mono text-xs text-muted">{publication.date}</span>
+    </div>
+    <p class="mt-2 text-sm text-muted">
+      {
+        publication.authors.map((author, i) => (
+          <>
+            {i > 0 && ', '}
+            <span class:list={[author === profile.name && 'font-semibold text-text']}>{author}</span>
+          </>
+        ))
+      }
+    </p>
+    <p class="mt-1 text-sm text-muted">{publication.venue}</p>
+    <p class="mt-4 text-sm leading-relaxed text-muted">{publication.summary}</p>
+    <ul class="mt-4 flex flex-wrap gap-2">
+      <li class="chip">{publication.status}</li>
+    </ul>
+  </article>
+</Section>
