@@ -7,10 +7,11 @@ export default function Wordmark({ name }: { name: string }) {
       href="#top"
       onPointerEnter={scramble}
       onFocus={scramble}
-      className="wordmark text-sm whitespace-nowrap"
+      className="wordmark relative text-sm whitespace-nowrap"
     >
-      <span className="sr-only">{name}</span>
-      <span ref={ref} aria-hidden className="pointer-events-none">
+      {/* Holds the width, so the scramble's changing letters move nothing. */}
+      <span className="opacity-0">{name}</span>
+      <span ref={ref} aria-hidden className="pointer-events-none absolute top-0 left-0">
         {name}
       </span>
     </a>

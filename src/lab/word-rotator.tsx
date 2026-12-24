@@ -132,6 +132,8 @@ export function WordRotator({
     }
     const tick = setInterval(() => {
       if (paused.current || document.hidden) return;
+      // Scrolled past: changing words would cost a layout nobody sees.
+      if ((box.current?.getBoundingClientRect().bottom ?? 0) < 0) return;
       swapTo((index + 1) % words.length);
     }, interval);
     return () => clearInterval(tick);

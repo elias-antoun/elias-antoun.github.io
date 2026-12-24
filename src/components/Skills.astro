@@ -11,8 +11,8 @@ const rows = [skillGroups.slice(0, 2), skillGroups.slice(2)].map((groups) =>
 <Section id="skills" eyebrow="Stack" heading="Skills">
   <!-- The same tools as the cards below, so it is decoration to a screen reader. -->
   <div class="mb-12 space-y-1 font-medium" aria-hidden="true">
-    <Marquee client:visible items={rows[0]} className="text-xl sm:text-2xl" />
-    <Marquee client:visible items={rows[1]} direction="right" speed={28} className="text-base text-muted sm:text-lg" />
+    <Marquee client:visible lens={false} items={rows[0]} className="text-xl sm:text-2xl" />
+    <Marquee client:visible lens={false} items={rows[1]} direction="right" speed={28} className="text-base text-muted sm:text-lg" />
   </div>
 
   <div data-spotlight class="grid gap-5 sm:grid-cols-2">

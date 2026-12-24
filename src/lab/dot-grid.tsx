@@ -21,6 +21,11 @@ const RING_WIDTH = 22;
 const RING_PUSH = 9;
 const REST = 0.01;
 
+// How far a pushed dot can stray from its cell, in cells; redrawing this much
+// around the moving dots covers everything they were painted over.
+const MARGIN = 2;
+
+type Region = { c0: number; c1: number; r0: number; r1: number };
 type Ring = { x: number; y: number; born: number };
 
 export function DotGrid({ className }: { className?: string }) {
@@ -36,7 +41,12 @@ export function DotGrid({ className }: { className?: string }) {
 
     let width = 0;
     let height = 0;
-    let count = 0;
+    let cols = 0;
+    let rows = 0;
+    let startX = 0;
+    let startY = 0;
+    // The cells still displaced or moving; null when every dot is home.
+    let active: Region | null = null;
     // Flat typed arrays keep the per-frame loop allocation free.
     let baseX = new Float32Array(0);
     let baseY = new Float32Array(0);
@@ -69,12 +79,13 @@ export function DotGrid({ className }: { className?: string }) {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const cols = Math.floor(width / SPACING);
-      const rows = Math.floor(height / SPACING);
+      cols = Math.floor(width / SPACING);
+      rows = Math.floor(height / SPACING);
       // Centre the lattice so the margins match on every side.
-      const startX = (width - (cols - 1) * SPACING) / 2;
-      const startY = (height - (rows - 1) * SPACING) / 2;
-      count = cols * rows;
+      startX = (width - (cols - 1) * SPACING) / 2;
+      startY = (height - (rows - 1) * SPACING) / 2;
+      active = null;
+      const count = cols * rows;
       baseX = new Float32Array(count);
       baseY = new Float32Array(count);
       offX = new Float32Array(count);
@@ -91,34 +102,76 @@ export function DotGrid({ className }: { className?: string }) {
       }
     };
 
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height);
+    const everything = (): Region => ({ c0: 0, c1: cols - 1, r0: 0, r1: rows - 1 });
+
+    // Repaints one block of cells. Its edges fall midway between dots, so the
+    // resting dots around it are never cut.
+    const draw = (region = everything()) => {
+      const c0 = Math.max(0, region.c0 - MARGIN);
+      const c1 = Math.min(cols - 1, region.c1 + MARGIN);
+      const r0 = Math.max(0, region.r0 - MARGIN);
+      const r1 = Math.min(rows - 1, region.r1 + MARGIN);
+      const left = c0 === 0 ? 0 : startX + (c0 - 0.5) * SPACING;
+      const top = r0 === 0 ? 0 : startY + (r0 - 0.5) * SPACING;
+      const right = c1 === cols - 1 ? width : startX + (c1 + 0.5) * SPACING;
+      const bottom = r1 === rows - 1 ? height : startY + (r1 + 0.5) * SPACING;
+      ctx.clearRect(left, top, right - left, bottom - top);
+
       ctx.fillStyle = dim;
       // Resting dots sit back as texture; the lit pass supplies the contrast.
       ctx.globalAlpha = 0.5;
       ctx.beginPath();
-      for (let i = 0; i < count; i++) {
-        const x = baseX[i] + offX[i];
-        const y = baseY[i] + offY[i];
-        const r = DOT * (1 + (reduce ? 0 : GROW) * size[i]);
-        ctx.moveTo(x + r, y);
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+      for (let r = r0; r <= r1; r++) {
+        for (let i = r * cols + c0; i <= r * cols + c1; i++) {
+          const x = baseX[i] + offX[i];
+          const y = baseY[i] + offY[i];
+          const radius = DOT * (1 + (reduce ? 0 : GROW) * size[i]);
+          ctx.moveTo(x + radius, y);
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+        }
       }
       ctx.fill();
       // Only the few energised dots get a second, brighter pass.
       ctx.fillStyle = lit;
-      for (let i = 0; i < count; i++) {
-        const s = size[i];
-        if (s < 0.02) continue;
-        const x = baseX[i] + offX[i];
-        const y = baseY[i] + offY[i];
-        const r = DOT * (1 + (reduce ? 0 : GROW) * s);
-        ctx.globalAlpha = Math.min(1, s);
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
+      for (let r = r0; r <= r1; r++) {
+        for (let i = r * cols + c0; i <= r * cols + c1; i++) {
+          const s = size[i];
+          if (s < 0.02) continue;
+          ctx.globalAlpha = Math.min(1, s);
+          ctx.beginPath();
+          ctx.arc(
+            baseX[i] + offX[i],
+            baseY[i] + offY[i],
+            DOT * (1 + (reduce ? 0 : GROW) * s),
+            0,
+            Math.PI * 2,
+          );
+          ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
+    };
+
+    // The cells a pointer reaches, joined with the ones still settling.
+    const reach = (): Region | null => {
+      if (rings.length > 0) return everything();
+      if (!pointer) return active;
+      const cell = (v: number, start: number, n: number) =>
+        Math.min(n - 1, Math.max(0, Math.round((v - start) / SPACING)));
+      const near = {
+        c0: cell(pointer.x - FIELD, startX, cols),
+        c1: cell(pointer.x + FIELD, startX, cols),
+        r0: cell(pointer.y - FIELD, startY, rows),
+        r1: cell(pointer.y + FIELD, startY, rows),
+      };
+      return active
+        ? {
+            c0: Math.min(near.c0, active.c0),
+            c1: Math.max(near.c1, active.c1),
+            r0: Math.min(near.r0, active.r0),
+            r1: Math.max(near.r1, active.r1),
+          }
+        : near;
     };
 
     const step = (now: number) => {
@@ -131,58 +184,79 @@ export function DotGrid({ className }: { className?: string }) {
       );
 
       let moving = rings.length > 0;
-      for (let i = 0; i < count; i++) {
-        let targetX = 0;
-        let targetY = 0;
-        let targetSize = 0;
-        if (pointer) {
-          const dx = baseX[i] - pointer.x;
-          const dy = baseY[i] - pointer.y;
-          const d = Math.hypot(dx, dy);
-          if (d < FIELD) {
-            const f = (1 - d / FIELD) ** 2;
-            targetSize = f;
-            if (!reduce && d > 0.001) {
-              targetX = (dx / d) * PUSH * f;
-              targetY = (dy / d) * PUSH * f;
+      const region = reach();
+      if (!region) {
+        frameId = 0;
+        return;
+      }
+      let c0 = cols;
+      let c1 = -1;
+      let r0 = rows;
+      let r1 = -1;
+      for (let r = region.r0; r <= region.r1; r++) {
+        for (let c = region.c0; c <= region.c1; c++) {
+          const i = r * cols + c;
+          let targetX = 0;
+          let targetY = 0;
+          let targetSize = 0;
+          if (pointer) {
+            const dx = baseX[i] - pointer.x;
+            const dy = baseY[i] - pointer.y;
+            const d = Math.hypot(dx, dy);
+            if (d < FIELD) {
+              const f = (1 - d / FIELD) ** 2;
+              targetSize = f;
+              if (!reduce && d > 0.001) {
+                targetX = (dx / d) * PUSH * f;
+                targetY = (dy / d) * PUSH * f;
+              }
             }
           }
-        }
-        for (const ring of rings) {
-          const dx = baseX[i] - ring.x;
-          const dy = baseY[i] - ring.y;
-          const d = Math.hypot(dx, dy);
-          const radius = (t - ring.born) * RING_SPEED;
-          const band = Math.exp(-(((d - radius) / RING_WIDTH) ** 2));
-          // The ring weakens as it spreads, like a real shockwave.
-          const fade = Math.max(0, 1 - radius / Math.hypot(width, height));
-          const f = band * fade;
-          if (f < 0.01 || d < 0.001) continue;
-          targetX += (dx / d) * RING_PUSH * f;
-          targetY += (dy / d) * RING_PUSH * f;
-          targetSize = Math.max(targetSize, f);
-        }
+          for (const ring of rings) {
+            const dx = baseX[i] - ring.x;
+            const dy = baseY[i] - ring.y;
+            const d = Math.hypot(dx, dy);
+            const radius = (t - ring.born) * RING_SPEED;
+            const band = Math.exp(-(((d - radius) / RING_WIDTH) ** 2));
+            // The ring weakens as it spreads, like a real shockwave.
+            const fade = Math.max(0, 1 - radius / Math.hypot(width, height));
+            const f = band * fade;
+            if (f < 0.01 || d < 0.001) continue;
+            targetX += (dx / d) * RING_PUSH * f;
+            targetY += (dy / d) * RING_PUSH * f;
+            targetSize = Math.max(targetSize, f);
+          }
 
-        velX[i] += (STIFFNESS * (targetX - offX[i]) - DAMPING * velX[i]) * dt;
-        velY[i] += (STIFFNESS * (targetY - offY[i]) - DAMPING * velY[i]) * dt;
-        velSize[i] += (STIFFNESS * (targetSize - size[i]) - DAMPING * velSize[i]) * dt;
-        offX[i] += velX[i] * dt;
-        offY[i] += velY[i] * dt;
-        size[i] = Math.max(0, size[i] + velSize[i] * dt);
+          velX[i] += (STIFFNESS * (targetX - offX[i]) - DAMPING * velX[i]) * dt;
+          velY[i] += (STIFFNESS * (targetY - offY[i]) - DAMPING * velY[i]) * dt;
+          velSize[i] += (STIFFNESS * (targetSize - size[i]) - DAMPING * velSize[i]) * dt;
+          offX[i] += velX[i] * dt;
+          offY[i] += velY[i] * dt;
+          size[i] = Math.max(0, size[i] + velSize[i] * dt);
 
-        // Settled means at its target, not at home: a resting cursor costs nothing.
-        if (
-          Math.abs(targetX - offX[i]) > REST ||
-          Math.abs(targetY - offY[i]) > REST ||
-          Math.abs(targetSize - size[i]) > REST ||
-          Math.abs(velX[i]) > REST ||
-          Math.abs(velY[i]) > REST ||
-          Math.abs(velSize[i]) > REST
-        ) {
-          moving = true;
+          // Settled means at its target, not at home: a resting cursor costs nothing.
+          if (
+            Math.abs(targetX - offX[i]) > REST ||
+            Math.abs(targetY - offY[i]) > REST ||
+            Math.abs(targetSize - size[i]) > REST ||
+            Math.abs(velX[i]) > REST ||
+            Math.abs(velY[i]) > REST ||
+            Math.abs(velSize[i]) > REST
+          ) {
+            moving = true;
+          } else if (targetSize === 0 && targetX === 0 && targetY === 0) {
+            // Home: exactly at rest, so it drops out of the active region.
+            offX[i] = offY[i] = velX[i] = velY[i] = size[i] = velSize[i] = 0;
+            continue;
+          }
+          if (c < c0) c0 = c;
+          if (c > c1) c1 = c;
+          if (r < r0) r0 = r;
+          if (r > r1) r1 = r;
         }
       }
-      draw();
+      active = c1 < 0 ? null : { c0, c1, r0, r1 };
+      draw(region);
       frameId = moving && visible ? requestAnimationFrame(step) : 0;
     };
 

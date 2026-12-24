@@ -3,17 +3,11 @@
 /* The dark chapter counts as dark whatever the page theme is. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .chapter-dark *));
 
-/* IBM Plex — IBM's typeface for technical work. The sans and the mono are
-   metrically related, so mixing them across headings, labels and body copy
-   reads as one system rather than two fonts. */
-@import '@fontsource/ibm-plex-sans/latin-400.css';
-@import '@fontsource/ibm-plex-sans/latin-500.css';
-@import '@fontsource/ibm-plex-sans/latin-600.css';
-@import '@fontsource/ibm-plex-sans/latin-700.css';
-
-@import '@fontsource/ibm-plex-mono/latin-400.css';
-@import '@fontsource/ibm-plex-mono/latin-500.css';
-@import '@fontsource/ibm-plex-mono/latin-600.css';
+/* The DE10-Lite guide's pairing, self-hosted: Atkinson Hyperlegible, drawn by
+   the Braille Institute to keep similar letters apart, with JetBrains Mono for
+   labels and figures. One variable file each covers every weight. */
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
 
 /* Light palette — the default.
    --accent-soft is a tinted fill for chips; a background only, never text.
@@ -157,8 +151,8 @@
   --shadow-raised: var(--shadow-raised);
   --shadow-wheel: var(--shadow-wheel);
 
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
 
   --radius-card: 12px;
 }
@@ -238,11 +232,10 @@ body {
   letter-spacing: 0.004em;
 }
 
-/* The name, as a wordmark: monospace and tightly tracked so it reads like a
-   nameplate rather than a headline. Also used by the sticky header brand. */
+/* The name, as a wordmark: heavy and tightly tracked so it reads like a
+   nameplate. Also used by the sticky header brand and the hero figures. */
 .wordmark {
-  font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
@@ -368,69 +361,76 @@ body {
   line-height: 1.4;
 }
 
-/* The cursor as a lamp: every card in a [data-spotlight] grid catches the glow,
-   strongest at the edge nearest the pointer. src/scripts/spotlight.ts sets --x
-   and --y. Adapted from ui lab's spotlight-card (MIT, see src/lab/LICENSE). */
+/* The cursor as a lamp: cards in a [data-spotlight] grid catch a soft glow.
+   src/scripts/spotlight.ts adds the light and only ever moves it with a
+   transform, so following the cursor restyles and repaints nothing. Adapted
+   from ui lab's spotlight-card (MIT, see src/lab/LICENSE). */
 [data-spotlight] .card {
   position: relative;
 }
 
-[data-spotlight] .card::before,
-[data-spotlight] .card::after {
-  content: '';
+.card-glow {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
   transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-[data-spotlight] .card::before {
-  background: radial-gradient(
-    300px circle at var(--x) var(--y),
-    color-mix(in srgb, var(--accent) 12%, transparent),
-    transparent 70%
-  );
-}
-
-[data-spotlight] .card::after {
-  inset: -1px;
-  padding: 1px;
-  background: radial-gradient(200px circle at var(--x) var(--y), var(--accent), transparent 70%);
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-}
-
-[data-spotlight][data-lit] .card::before,
-[data-spotlight][data-lit] .card::after {
+[data-lit] .card-glow {
   opacity: 1;
 }
 
-/* Words light up as the paragraph scrolls through the middle of the screen.
-   Only where scroll timelines exist and motion is allowed do they start
-   dimmed; everywhere else the text is simply readable. Adapted from ui lab's
-   scroll-reveal (MIT, see src/lab/LICENSE). */
+.card-glow > span {
+  position: absolute;
+  top: -300px;
+  left: -300px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    transparent 70%
+  );
+  will-change: transform;
+}
+
+/* The paragraph lights up in reading order as it scrolls through the middle of
+   the screen. An inline box paints its background as if its lines were laid
+   end to end, so one gradient sweeps through all of them: a span per word
+   would each become a layer and make the whole page slow to scroll. Where
+   scroll timelines are missing or motion is reduced, it is plain text.
+   Adapted from ui lab's scroll-reveal (MIT, see src/lab/LICENSE). */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .scroll-reveal {
       view-timeline: --scroll-reveal block;
     }
+
     .scroll-reveal > span {
-      animation: scroll-reveal-word linear both;
+      color: transparent;
+      background: linear-gradient(
+          90deg,
+          var(--text) 46%,
+          color-mix(in srgb, var(--text) 25%, transparent) 54%
+        )
+        100% 0 / 220% 100% no-repeat;
+      background-clip: text;
+      animation: scroll-reveal linear both;
       animation-timeline: --scroll-reveal;
-      animation-range: cover var(--start) cover var(--end);
+      animation-range: cover 18% cover 44%;
     }
   }
 }
 
-@keyframes scroll-reveal-word {
+@keyframes scroll-reveal {
   from {
-    opacity: 0.25;
+    background-position: 100% 0;
   }
   to {
-    opacity: 1;
+    background-position: 0% 0;
   }
 }
 
