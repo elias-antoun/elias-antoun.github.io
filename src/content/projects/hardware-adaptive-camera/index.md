@@ -20,7 +20,7 @@ it. The FPGA fabric receives the camera stream, drives the HDMI output and runs 
 INT8 CNN. The ARM cores of the same chip choose which parts of each frame the CNN
 classifies, and when a label is shown.
 
-![Live HDMI view of twelve printed pictures, each boxed. Eleven carry a green label such as dog, truck or horse; one deer is boxed in yellow with a question mark because the camera is unsure. The status line reads FIND 12/12, 62.5 fps.](./live-view.png)
+![Live camera view of 25 printed pictures in a five by five grid. Every one is boxed in green with the right label, such as dog, plane, ship, auto or horse, and a confidence from 10% to 100%.](./live-view.png)
 
 The network was trained in PyTorch with quantization-aware training on CIFAR-10. It scores
 79.00% on the 10,000 test images, and the engine's predictions matched the integer

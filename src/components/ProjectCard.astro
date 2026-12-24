@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import ProjectCover from './ProjectCover.astro';
+import { projectAreas } from '../lib/project-areas';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -20,7 +21,10 @@ const coverSizes =
      flattens everything inside it into one label, so the heading, summary and
      metrics stay outside it where screen readers can still reach them. The
      repository link is raised above the overlay so it stays clickable. -->
-<article class="card card-hover relative flex flex-col overflow-hidden">
+<article
+  class="card card-hover relative flex flex-col overflow-hidden"
+  data-areas={projectAreas[project.id].join('|')}
+>
   <div class="aspect-video w-full border-b border-border">
     {
       cover && coverAlt ? (

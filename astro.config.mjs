@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
@@ -7,7 +8,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   // User site: served from the domain root. Do NOT add a `base` property.
   site: 'https://elias-antoun.github.io',
-  integrations: [sitemap()],
+  integrations: [react(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
     build: {
