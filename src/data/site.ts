@@ -158,11 +158,11 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     name: 'Infrastructure',
-    items: ['Docker', 'AWS (S3, SQS, Lambda)', 'Oracle', 'PostgreSQL', 'Grafana', 'Git'],
+    items: ['Docker', 'AWS (S3, SQS, Lambda)', 'Oracle', 'PostgreSQL', 'SQL Server', 'Grafana', 'Git'],
   },
   {
     name: 'Embedded & Hardware',
-    items: ['Arduino', 'ESP32', 'NodeMCU', 'VHDL', 'MATLAB/Simulink', 'Cadence Virtuoso'],
+    items: ['Arduino', 'ESP32', 'NodeMCU', 'VHDL', 'Verilog', 'Quartus Prime', 'MATLAB/Simulink', 'Cadence Virtuoso'],
   },
 ];
 
