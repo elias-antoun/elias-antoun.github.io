@@ -95,9 +95,20 @@ export function Marquee({
     });
     ro.observe(group);
 
+    // Offscreen the row stands still, so it costs nothing while the rest of
+    // the page scrolls.
+    const seen = new IntersectionObserver(([entry]) => {
+      for (const b of all) {
+        if (!entry.isIntersecting) b.pause();
+        else if (b.playbackRate > 0) b.play();
+      }
+    });
+    seen.observe(track.parentElement ?? track);
+
     return () => {
       cancelAnimationFrame(raf.current);
       ro.disconnect();
+      seen.disconnect();
       all.forEach((a) => a.cancel());
       anims.current = [];
     };
