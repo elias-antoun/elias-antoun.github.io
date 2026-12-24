@@ -3,17 +3,11 @@
 /* The dark chapter counts as dark whatever the page theme is. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .chapter-dark *));
 
-/* IBM Plex — IBM's typeface for technical work. The sans and the mono are
-   metrically related, so mixing them across headings, labels and body copy
-   reads as one system rather than two fonts. */
-@import '@fontsource/ibm-plex-sans/latin-400.css';
-@import '@fontsource/ibm-plex-sans/latin-500.css';
-@import '@fontsource/ibm-plex-sans/latin-600.css';
-@import '@fontsource/ibm-plex-sans/latin-700.css';
-
-@import '@fontsource/ibm-plex-mono/latin-400.css';
-@import '@fontsource/ibm-plex-mono/latin-500.css';
-@import '@fontsource/ibm-plex-mono/latin-600.css';
+/* The DE10-Lite guide's pairing, self-hosted: Atkinson Hyperlegible, drawn by
+   the Braille Institute to keep similar letters apart, with JetBrains Mono for
+   labels and figures. One variable file each covers every weight. */
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
 
 /* Light palette — the default.
    --accent-soft is a tinted fill for chips; a background only, never text.
@@ -157,8 +151,8 @@
   --shadow-raised: var(--shadow-raised);
   --shadow-wheel: var(--shadow-wheel);
 
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
 
   --radius-card: 12px;
 }
@@ -238,11 +232,10 @@ body {
   letter-spacing: 0.004em;
 }
 
-/* The name, as a wordmark: monospace and tightly tracked so it reads like a
-   nameplate rather than a headline. Also used by the sticky header brand. */
+/* The name, as a wordmark: heavy and tightly tracked so it reads like a
+   nameplate. Also used by the sticky header brand and the hero figures. */
 .wordmark {
-  font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
