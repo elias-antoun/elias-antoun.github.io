@@ -62,5 +62,13 @@ const jsonLd = {
       Skip to content
     </a>
     <slot />
+
+    <!-- Cloudflare Web Analytics. The token is public by design and counts the
+         whole elias-antoun.github.io host, the DE10-Lite guide included. -->
+    <script
+      is:inline
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "b46c673f437f4281af922e59faf29492"}'></script>
   </body>
 </html>
